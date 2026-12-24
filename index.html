@@ -1288,7 +1288,11 @@
         const FESTIVALS = [
             // ---- 2026 ----
             { date: '2026-12-25', name: '行憲紀念日／聖誕節', emoji: '🎄', type: 'holiday',
-              cheer: '🎄 聖誕節快樂！偷偷準備了禮物給寶貝，快點來找我領取 🎁✨' },
+              cheer: '🎄 聖誕節快樂！偷偷準備了禮物給寶貝，快點來找我領取 🎁✨',
+              giftTitle: '🎄 Winny，聖誕快樂！❤️',
+              giftMessage: '寶貝，聖誕快樂！<br>今天除了每天的加油小語，<br>我還偷偷準備了一份特別的禮物送妳 🎁<br>是我親手做的，專屬於妳的驚喜喔！',
+              giftButton: '🎁 打開我的聖誕禮物',
+              giftUrl: 'https://dustinchen26.github.io/piano/' },
             { date: '2026-12-31', name: '跨年夜', emoji: '🎆', type: 'folk',
               cheer: '🎆 今年也辛苦囉！明年跨年我們也要一起牽手看煙火 🥂💕' },
             // ---- 2027 ----
@@ -1375,7 +1379,21 @@
                 }
             }
 
-            // 3. 節日/生日特效 (閃亮框)
+            // 3. 特別日子禮物視窗（FESTIVALS 那筆有 giftUrl 才顯示）
+            if (fest.giftUrl) {
+                const m = document.createElement('div');
+                m.id = 'specialGiftModal';
+                m.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+                m.innerHTML = '<div style="background:#fff;width:min(92vw,480px);max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:22px;border:3px solid #fda4af;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:22px 20px;text-align:center;line-height:1.5;color:#374151">'
+                    + '<h2 style="margin:0 0 12px;color:#be123c;font-size:clamp(22px,6vw,30px)">' + (fest.giftTitle || fest.name) + '</h2>'
+                    + '<p style="margin:0 0 16px;font-size:clamp(16px,4.5vw,19px);font-weight:600">' + (fest.giftMessage || fest.cheer || '') + '</p>'
+                    + '<a href="' + fest.giftUrl + '" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:16px;background:linear-gradient(90deg,#e11d48,#16a34a);color:#fff;text-decoration:none;font-size:clamp(18px,5vw,23px);font-weight:900">' + (fest.giftButton || '🎁 打開禮物') + '</a>'
+                    + '<button id="specialGiftClose" type="button" style="margin-top:12px;background:none;border:0;color:#6b7280;font-size:15px;font-weight:700;cursor:pointer;text-decoration:underline">先看今天的加油小語</button></div>';
+                document.body.appendChild(m);
+                document.getElementById('specialGiftClose').addEventListener('click', function(){ m.remove(); });
+            }
+
+            // 4. 節日/生日特效 (閃亮框)
             if (fest.type === 'valentine' || fest.type === 'birthday') {
                 document.body.classList.add('valentine-mode');
                 const c = document.getElementById('mainContainer');
