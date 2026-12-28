@@ -3927,7 +3927,8 @@ const DAILY_MESSAGES = [
                 score: 0,
                 answered: false,
                 wrongList: [],
-                finished: false
+                finished: false,
+                chapterStats: {}
             };
             quizOverlay.classList.add('show');
             document.body.style.overflow = 'hidden';
@@ -3951,7 +3952,7 @@ const DAILY_MESSAGES = [
                 <div class="quiz-topbar">
                     <div>
                         <div class="quiz-progress-text">第 ${s.index + 1} / ${total} 題</div>
-                        <div class="quiz-score-text">✅ 答對 ${s.score} 題</div>
+                        <div class="quiz-score-text">📊 已作答 ${s.index} / ${total}　✅ 對 ${s.score}　❌ 錯 ${s.index - s.score}${s.index ? "　正確率 " + Math.round(s.score / s.index * 100) + "%" : ""}</div>
                     </div>
                     <button class="quiz-close" id="quizCloseBtn" aria-label="關閉">✕</button>
                 </div>
@@ -4003,6 +4004,9 @@ const DAILY_MESSAGES = [
             const item = s.list[s.index];
             const optionEls = quizContent.querySelectorAll('.quiz-option');
             const correct = choice === item.ans;
+            s.chapterStats = s.chapterStats || {};
+            const cs = s.chapterStats[item.ch] = s.chapterStats[item.ch] || {total:0, correct:0};
+            cs.total++; if (correct) cs.correct++;
 
             optionEls.forEach((el, i) => {
                 el.classList.add('locked');
@@ -4046,7 +4050,7 @@ const DAILY_MESSAGES = [
                 fill.style.width = Math.round(((s.index + 1) / total) * 100) + '%';
             }
             const scoreEl = quizContent.querySelector('.quiz-score-text');
-            if (scoreEl) { scoreEl.textContent = `✅ 答對 ${s.score} 題`; }
+            if (scoreEl) { const done = s.index + 1; scoreEl.textContent = `📊 已作答 ${done} / ${s.list.length}　✅ 對 ${s.score}　❌ 錯 ${done - s.score}　正確率 ${Math.round(s.score / done * 100)}%`; }
         }
 
         function renderResult() {
@@ -4098,6 +4102,19 @@ const DAILY_MESSAGES = [
                 `;
             }
 
+
+            const wrongCount = total - s.score;
+            const chapterHtml = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">'
+                + [['📝 總題數', total], ['✅ 答對', s.score], ['❌ 答錯', wrongCount], ['🎯 正確率', rate + '%']]
+                    .map(x => `<div style="background:#fdf7fb;border-radius:12px;padding:8px 2px;"><div style="font-size:1.05rem;font-weight:900;color:#c2185b;">${x[1]}</div><div style="font-size:0.68rem;font-weight:700;color:#7b4b8a;">${x[0]}</div></div>`).join('')
+                + '</div>'
+                + (s.chapterStats && Object.keys(s.chapterStats).length
+                    ? '<div style="text-align:left;margin-bottom:12px;"><div style="font-size:0.78rem;font-weight:900;color:#ad1457;margin-bottom:6px;">📊 各章節表現</div>'
+                      + '<div style="font-size:0.72rem;color:#6a1b9a;line-height:1.7;background:#fdf7fb;border-radius:12px;padding:10px 12px;max-height:150px;overflow-y:auto;">'
+                      + Object.entries(s.chapterStats).sort((a,b)=>(a[1].correct/a[1].total)-(b[1].correct/b[1].total))
+                          .map(([ch,v]) => `<div>${v.correct===v.total?'✅':(v.correct===0?'❌':'🟡')} ${ch}：對 ${v.correct} / ${v.total}（${Math.round(v.correct/v.total*100)}%）</div>`).join('')
+                      + '</div></div>'
+                    : '');
             quizContent.innerHTML = `
                 <div class="quiz-topbar">
                     <div class="quiz-progress-text">挑戰完成</div>
@@ -4109,6 +4126,7 @@ const DAILY_MESSAGES = [
                     <div class="res-score">${s.score} / ${total}</div>
                     <div class="res-sub">正確率 ${rate}%</div>
                     <div class="res-note">${note}</div>
+                    ${chapterHtml}
                     ${wrongHtml}
                     <button class="quiz-again-btn" id="quizAgainBtn">🔄 再挑戰一次</button>
                 </div>
@@ -4211,6 +4229,9 @@ const DAILY_MESSAGES = [
             boot();
         }
     </script>
+
+
+
 
 <!-- ===== PATCH: HISTORY_NEWYEAR_V1 START ===== -->
 <style>
