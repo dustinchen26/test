@@ -4375,7 +4375,7 @@ function ensureTop(){
     if(d>today()){
       const pw=prompt("🔒 未來的日子要輸入密碼才能看：");
       if(pw!=="1314520"&&pw!=="2027"){alert("🙈 密碼錯誤，不要偷看喔！");inp.value=key(viewDate||today());return;}
-      if(pw==="2027"){showDate(d);if(d.getMonth()===11&&d.getDate()===31)setTimeout(()=>startNewYear(true),400);return;}
+      if(pw==="test123"){showDate(d);if(d.getMonth()===11&&d.getDate()===31)setTimeout(()=>startNewYear(true),400);return;}
     }
     showDate(d);};
 }
